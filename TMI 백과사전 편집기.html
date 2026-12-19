@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>TMI 백과사전 편집기</title>
+<meta name="claude:search" content="TMI 항목을 만들고, 이름을 바꾸고, 드래그 앤 드롭으로 순서를 옮기는 편집기입니다. 항목마다 3개의 칸을 채울 수 있고 자동 저장되며 JSON으로 내보내고 가져올 수 있습니다. 따뜻한 베이지 톤의 카드 목록 형태이며 할 일 목록 정리 도구와 비슷합니다." />
+<style>
+:root {
+  --bg:#fdfbf7; --card:#ffffff; --text:#3a332c; --sub:#7a6f64;
+  --accent:#d4a373; --accent-soft:#f5ebe0; --accent-text:#6b4b2b; --border:#eadfce; --danger:#b4533c;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#1e1a16; --card:#2a2520; --text:#f0e8de; --sub:#b3a698;
+    --accent:#d4a373; --accent-soft:#3a3128; --accent-text:#f0d9bd; --border:#443b31; --danger:#e08a72;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#1e1a16; --card:#2a2520; --text:#f0e8de; --sub:#b3a698;
+  --accent:#d4a373; --accent-soft:#3a3128; --accent-text:#f0d9bd; --border:#443b31; --danger:#e08a72;
+  color-scheme:dark;
+}
+* { box-sizing:border-box; }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+body { margin:0; padding:24px 16px 80px; background:var(--bg); color:var(--text); line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif; }
+.container { max-width:600px; margin:0 auto; }
+header { text-align:center; padding:20px 16px; background:var(--card); border:1px solid var(--border);
+  border-radius:20px; margin-bottom:16px; }
+h1 { margin:0 0 6px; font-size:20px; }
+.intro { margin:0 0 12px; font-size:13px; color:var(--sub); }
+.toolbar { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+button { border:1px solid var(--border); background:var(--accent-soft); color:var(--accent-text); font:inherit;
+  font-weight:600; font-size:13px; padding:8px 14px; border-radius:12px; cursor:pointer; }
+button.primary { background:var(--accent); color:#2b1d0e; border-color:var(--accent); }
+button.danger { color:var(--danger); }
+.count { font-size:12px; color:var(--sub); margin:0 4px 8px; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:16px; margin-bottom:10px; }
+.card.dragging { border-color:var(--accent); box-shadow:0 10px 28px rgba(0,0,0,.18); opacity:.92; position:relative; z-index:5; }
+.row { display:flex; align-items:center; gap:8px; padding:10px 10px 10px 6px; }
+.handle { width:34px; height:36px; display:flex; align-items:center; justify-content:center; color:var(--sub);
+  cursor:grab; touch-action:none; user-select:none; font-size:18px; flex:none; border-radius:8px; }
+.handle:active { cursor:grabbing; background:var(--accent-soft); }
+.num { flex:none; min-width:28px; text-align:center; font-size:12px; font-weight:700; color:var(--accent-text);
+  background:var(--accent-soft); border-radius:999px; padding:2px 8px; }
+input[type=text], textarea { font:inherit; color:var(--text); background:transparent; border:1px solid transparent;
+  border-radius:8px; padding:6px 8px; min-width:0; }
+input.title { flex:1; font-weight:700; font-size:15px; }
+input.title:hover, input.slot:hover { border-color:var(--border); }
+input:focus, textarea:focus { outline:none; border-color:var(--accent); background:var(--bg); }
+.icon { padding:6px 10px; flex:none; }
+.slots { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:10px 12px 14px; border-top:1px dashed var(--border); }
+.card.closed .slots { display:none; }
+input.slot { width:100%; background:var(--bg); border:1px solid var(--border); text-align:center; font-size:13px; font-weight:600; padding:9px 6px; }
+.empty { text-align:center; color:var(--sub); padding:30px 0; font-size:14px; }
+.panel { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-top:16px; }
+.panel[hidden] { display:none; }
+.panel textarea { width:100%; height:180px; border:1px solid var(--border); font-family:ui-monospace,Menlo,monospace; font-size:12px; resize:vertical; }
+.panel .toolbar { margin-top:10px; justify-content:flex-start; }
+.msg { font-size:12.5px; color:var(--sub); margin:8px 0 0; min-height:1em; }
+footer { text-align:center; font-size:12px; color:var(--sub); margin-top:24px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>TMI 백과사전 편집기</h1>
+    <p class="intro">⠿ 손잡이를 잡고 끌어서 순서를 바꾸고, 제목과 3칸은 눌러서 바로 수정하세요. 자동 저장됩니다.</p>
+    <div class="toolbar">
+      <button type="button" class="primary" id="add">＋ 항목 추가</button>
+      <button type="button" id="expandAll">모두 펼치기</button>
+      <button type="button" id="collapseAll">모두 접기</button>
+      <button type="button" id="io">내보내기 / 가져오기</button>
+    </div>
+  </header>
+
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+
+  <div class="panel" id="panel" hidden>
+    <strong style="font-size:14px">JSON 내보내기 / 가져오기</strong>
+    <p class="intro" style="margin:4px 0 8px">내용을 복사해 보관하거나, 붙여넣고 “적용”을 누르면 불러옵니다.</p>
+    <textarea id="json" spellcheck="false"></textarea>
+    <div class="toolbar">
+      <button type="button" id="copy">복사</button>
+      <button type="button" class="primary" id="apply">적용</button>
+      <button type="button" class="danger" id="reset">30개 초안으로 초기화</button>
+    </div>
+    <p class="msg" id="msg"></p>
+  </div>
+  <footer>TMI 편집기</footer>
+</div>
+
+<script>
+const KEY = "tmi-editor-v1";
+const listEl = document.getElementById("list");
+let seq = 1;
+const uid = () => "i" + (seq++) + Math.random().toString(36).slice(2, 6);
+
+function defaults() {
+  return Array.from({ length: 30 }, (_, i) => ({
+    id: uid(), title: "항목 " + String(i + 1).padStart(2, "0"), slots: ["GEMINI", "GEMINI", "GEMINI"], closed: false
+  }));
+}
+let items;
+try { items = JSON.parse(localStorage.getItem(KEY)); } catch (e) { items = null; }
+if (!Array.isArray(items) || !items.length) items = defaults();
+items.forEach(it => { if (!it.id) it.id = uid(); });
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} }
+const find = id => items.find(i => i.id === id);
+
+function cardHTML(it) {
+  const el = document.createElement("div");
+  el.className = "card" + (it.closed ? " closed" : "");
+  el.dataset.id = it.id;
+  el.innerHTML = `
+    <div class="row">
+      <div class="handle" title="끌어서 이동">⠿</div>
+      <span class="num"></span>
+      <input type="text" class="title" aria-label="항목 이름" />
+      <button type="button" class="icon" data-act="toggle" title="접기/펼치기">▾</button>
+      <button type="button" class="icon danger" data-act="del" title="삭제">✕</button>
+    </div>
+    <div class="slots">
+      <input type="text" class="slot" data-k="0" aria-label="칸 1" />
+      <input type="text" class="slot" data-k="1" aria-label="칸 2" />
+      <input type="text" class="slot" data-k="2" aria-label="칸 3" />
+    </div>`;
+  el.querySelector(".title").value = it.title;
+  el.querySelectorAll(".slot").forEach((s, k) => s.value = it.slots[k] || "");
+  return el;
+}
+
+function renumber() {
+  [...listEl.children].forEach((c, i) => {
+    const n = c.querySelector(".num");
+    if (n) n.textContent = String(i + 1).padStart(2, "0");
+  });
+  document.getElementById("count").textContent = "총 " + items.length + "개 항목";
+}
+
+function render() {
+  listEl.innerHTML = "";
+  if (!items.length) {
+    listEl.innerHTML = '<div class="empty">항목이 없습니다. “＋ 항목 추가”를 눌러 시작하세요.</div>';
+  }
+  items.forEach(it => listEl.appendChild(cardHTML(it)));
+  renumber();
+}
+
+/* 입력 → 상태 */
+listEl.addEventListener("input", e => {
+  const card = e.target.closest(".card"); if (!card) return;
+  const it = find(card.dataset.id);
+  if (e.target.classList.contains("title")) it.title = e.target.value;
+  else if (e.target.classList.contains("slot")) it.slots[+e.target.dataset.k] = e.target.value;
+  save();
+});
+
+/* 접기 / 삭제 (삭제는 두 번 눌러 확인) */
+listEl.addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const card = b.closest(".card"), it = find(card.dataset.id);
+  if (b.dataset.act === "toggle") {
+    it.closed = !it.closed; card.classList.toggle("closed", it.closed); save();
+  } else if (b.dataset.act === "del") {
+    if (b.dataset.armed) {
+      items = items.filter(x => x !== it); card.remove(); renumber(); save();
+      if (!items.length) render();
+    } else {
+      b.dataset.armed = "1"; b.textContent = "삭제?";
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "✕"; } }, 2500);
+    }
+  }
+});
+
+/* 드래그 앤 드롭 (마우스·터치 모두 지원) */
+let drag = null;
+listEl.addEventListener("pointerdown", e => {
+  const h = e.target.closest(".handle"); if (!h) return;
+  drag = h.closest(".card");
+  h.setPointerCapture(e.pointerId);
+  drag.classList.add("dragging");
+  e.preventDefault();
+});
+listEl.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const y = e.clientY;
+  let target = null;
+  for (const c of listEl.children) {
+    if (c === drag) continue;
+    const r = c.getBoundingClientRect();
+    if (y < r.top + r.height / 2) { target = c; break; }
+  }
+  if (target !== drag.nextElementSibling) listEl.insertBefore(drag, target);
+  renumber();
+  const edge = 70;
+  if (y < edge) window.scrollBy(0, -12);
+  else if (y > window.innerHeight - edge) window.scrollBy(0, 12);
+});
+function endDrag() {
+  if (!drag) return;
+  drag.classList.remove("dragging");
+  const order = [...listEl.children].map(c => c.dataset.id);
+  items.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  drag = null; renumber(); save();
+}
+listEl.addEventListener("pointerup", endDrag);
+listEl.addEventListener("pointercancel", endDrag);
+
+/* 툴바 */
+document.getElementById("add").onclick = () => {
+  const it = { id: uid(), title: "새 항목", slots: ["", "", ""], closed: false };
+  items.push(it);
+  if (items.length === 1) render(); else { listEl.appendChild(cardHTML(it)); renumber(); }
+  const t = listEl.lastElementChild.querySelector(".title");
+  t.focus(); t.select(); save();
+  t.scrollIntoView({ block: "center", behavior: "smooth" });
+};
+const setAll = closed => { items.forEach(i => i.closed = closed);
+  [...listEl.children].forEach(c => c.classList && c.classList.toggle("closed", closed)); save(); };
+document.getElementById("expandAll").onclick = () => setAll(false);
+document.getElementById("collapseAll").onclick = () => setAll(true);
+
+/* 내보내기 / 가져오기 */
+const panel = document.getElementById("panel"), ta = document.getElementById("json"), msg = document.getElementById("msg");
+const exportData = () => JSON.stringify(items.map(({ title, slots }) => ({ title, slots })), null, 2);
+document.getElementById("io").onclick = () => {
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) { ta.value = exportData(); msg.textContent = ""; panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+};
+document.getElementById("copy").onclick = async () => {
+  ta.value = exportData();
+  try { await navigator.clipboard.writeText(ta.value); msg.textContent = "복사했습니다."; }
+  catch (e) { ta.select(); msg.textContent = "자동 복사가 막혔어요. 선택된 내용을 직접 복사해 주세요."; }
+};
+document.getElementById("apply").onclick = () => {
+  try {
+    const data = JSON.parse(ta.value);
+    if (!Array.isArray(data)) throw 0;
+    items = data.map(d => ({
+      id: uid(), title: String(d.title ?? ""), closed: false,
+      slots: [0, 1, 2].map(k => String((d.slots || [])[k] ?? ""))
+    }));
+    render(); save(); msg.textContent = items.length + "개 항목을 불러왔습니다.";
+  } catch (e) { msg.textContent = "형식이 올바르지 않습니다. 내보낸 JSON 형식인지 확인해 주세요."; }
+};
+const resetBtn = document.getElementById("reset");
+resetBtn.onclick = () => {
+  if (!resetBtn.dataset.armed) {
+    resetBtn.dataset.armed = "1"; resetBtn.textContent = "정말 초기화할까요?";
+    setTimeout(() => { delete resetBtn.dataset.armed; resetBtn.textContent = "30개 초안으로 초기화"; }, 3000);
+    return;
+  }
+  items = defaults(); render(); save(); ta.value = exportData();
+  delete resetBtn.dataset.armed; resetBtn.textContent = "30개 초안으로 초기화"; msg.textContent = "초기화했습니다.";
+};
+
+render();
+</script>
+</body>
+</html>

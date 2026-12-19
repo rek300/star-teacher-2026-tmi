@@ -1,1 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 검색엔진 노출 방지 -->
+  <meta name="robots" content="noindex, nofollow" />
+  <title>모두의 별 선생님께 바치는 TMI</title>
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --card: #ffffff;
+      --text: #3a332c;
+      --sub: #7a6f64;
+      --accent: #d4a373;
+      --accent-soft: #f5ebe0;
+      --border: #eadfce;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 18px 60px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 24px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(107, 87, 66, 0.06);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #8c6239;
+      background: var(--accent-soft);
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      line-height: 1.4;
+      letter-spacing: -0.02em;
+    }
+
+    .intro {
+      margin: 0;
+      font-size: 14px;
+      color: var(--sub);
+    }
+
+    .category {
+      margin: 26px 0 10px;
+      padding-left: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #8c6239;
+      letter-spacing: 0.02em;
+    }
+
+    details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    details[open] {
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(107, 87, 66, 0.08);
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--accent);
+      transition: transform 0.2s ease;
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    .content {
+      padding: 0 18px 16px;
+      font-size: 14.5px;
+      color: #4f463d;
+      border-top: 1px dashed var(--border);
+      padding-top: 14px;
+    }
+
+    footer {
+      margin-top: 34px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--sub);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">✨ EASTER EGG</div>
+      <h1>모두의 별 ○○○ 선생님께<br />바치는 승현이 TMI 백과사전</h1>
+      <p class="intro">
+        심심하실 때 하나씩 눌러서 열어보실 수 있게<br />
+        저의 소소한 이야기들을 담아봤어요.
+      </p>
+    </header>
+
+    <!-- 카테고리 1 -->
+    <div class="category">📌 소소한 TMI</div>
+
+    <details>
+      <summary>01. 이 페이지를 만든 이유</summary>
+      <div class="content">
+        손 편지만으로 끝내기엔 아쉬워서, 저다운 방식인 QR 코드로 작은 선물을 하나 더 남겨두고 싶었어요!
+      </div>
+    </details>
+
+    <details>
+      <summary>02. 여기에 제목을 적어주세요</summary>
+      <div class="content">
+        선생님께서 심심하실 때 웃으실 만한 이야기나 추억을 자유롭게 적어주세요.
+      </div>
+    </details>
+
+    <!-- 카테고리 2 -->
+    <div class="category">🎧 취향 &amp; 일상</div>
+
+    <details>
+      <summary>03. 요즘 제가 좋아하는 것들</summary>
+      <div class="content">
+        좋아하는 노래, 취미, 요즘 푹 빠져 있는 것들을 적어보세요!
+      </div>
+    </details>
+
+    <details>
+      <summary>04. 여기에 제목을 적어주세요</summary>
+      <div class="content">
+        하나씩 눌러서 열어보는 재미가 있도록, `<details>` 블록을 복사해서 원하시는 만큼 늘리시면 돼요.
+      </div>
+    </details>
+
+    <footer>
+      2026년 12월, 선생님의 애제자 김승현 올림 💌
+    </footer>
+  </div>
+</body>
+</html>
 

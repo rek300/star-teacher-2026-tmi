@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- 검색엔진 노출 방지 -->
   <meta name="robots" content="noindex, nofollow" />
   <title>모두의 별 선생님께 바치는 TMI</title>
   <style>
@@ -23,22 +22,22 @@
 
     body {
       margin: 0;
-      padding: 28px 18px 60px;
+      padding: 28px 18px 64px;
       background-color: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
-      line-height: 1.65;
+      line-height: 1.6;
     }
 
     .container {
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
     }
 
     header {
       text-align: center;
-      margin-bottom: 28px;
-      padding: 24px 18px;
+      margin-bottom: 20px;
+      padding: 22px 18px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
@@ -49,7 +48,7 @@
       display: inline-block;
       padding: 4px 12px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: #8c6239;
       background: var(--accent-soft);
       border-radius: 999px;
@@ -57,51 +56,63 @@
     }
 
     h1 {
-      margin: 0 0 10px;
-      font-size: 22px;
-      line-height: 1.4;
-      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+      font-size: 21px;
+      line-height: 1.35;
     }
 
     .intro {
-      margin: 0;
-      font-size: 14px;
+      margin: 0 0 14px;
+      font-size: 13.5px;
       color: var(--sub);
     }
 
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      color: #6b4b2b;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
     .category {
-      margin: 26px 0 10px;
-      padding-left: 4px;
+      margin: 22px 0 10px;
       font-size: 13px;
       font-weight: 700;
       color: #8c6239;
-      letter-spacing: 0.02em;
     }
 
     details {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       overflow: hidden;
-      transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
     details[open] {
       border-color: var(--accent);
-      box-shadow: 0 4px 14px rgba(107, 87, 66, 0.08);
     }
 
     summary {
       list-style: none;
       cursor: pointer;
-      padding: 15px 18px;
-      font-size: 15px;
-      font-weight: 600;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      user-select: none;
     }
 
     summary::-webkit-details-marker {
@@ -110,28 +121,38 @@
 
     summary::after {
       content: "+";
-      font-size: 18px;
-      font-weight: 500;
       color: var(--accent);
-      transition: transform 0.2s ease;
+      font-size: 18px;
     }
 
     details[open] summary::after {
       content: "−";
     }
 
-    .content {
-      padding: 0 18px 16px;
-      font-size: 14.5px;
-      color: #4f463d;
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px 16px 16px;
       border-top: 1px dashed var(--border);
-      padding-top: 14px;
+    }
+
+    .slot {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sub);
+      word-break: break-word;
     }
 
     footer {
-      margin-top: 34px;
+      margin-top: 32px;
       text-align: center;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--sub);
     }
   </style>
@@ -139,52 +160,64 @@
 <body>
   <div class="container">
     <header>
-      <div class="badge">✨ EASTER EGG</div>
-      <h1>모두의 별 ○○○ 선생님께<br />바치는 승현이 TMI 백과사전</h1>
-      <p class="intro">
-        심심하실 때 하나씩 눌러서 열어보실 수 있게<br />
-        저의 소소한 이야기들을 담아봤어요.
-      </p>
+      <div class="badge">TMI DRAFT · 30 ITEMS</div>
+      <h1>TMI 백과사전 (수정용 초안)</h1>
+      <p class="intro">각 항목 안의 3칸을 원하는 내용으로 바꿔주세요.</p>
+      <div class="toolbar">
+        <button type="button" id="expandAll">모두 펼치기</button>
+        <button type="button" id="collapseAll">모두 접기</button>
+      </div>
     </header>
 
-    <!-- 카테고리 1 -->
-    <div class="category">📌 소소한 TMI</div>
-
-    <details>
-      <summary>01. 이 페이지를 만든 이유</summary>
-      <div class="content">
-        손 편지만으로 끝내기엔 아쉬워서, 저다운 방식인 QR 코드로 작은 선물을 하나 더 남겨두고 싶었어요!
-      </div>
-    </details>
-
-    <details>
-      <summary>02. 여기에 제목을 적어주세요</summary>
-      <div class="content">
-        선생님께서 심심하실 때 웃으실 만한 이야기나 추억을 자유롭게 적어주세요.
-      </div>
-    </details>
-
-    <!-- 카테고리 2 -->
-    <div class="category">🎧 취향 &amp; 일상</div>
-
-    <details>
-      <summary>03. 요즘 제가 좋아하는 것들</summary>
-      <div class="content">
-        좋아하는 노래, 취미, 요즘 푹 빠져 있는 것들을 적어보세요!
-      </div>
-    </details>
-
-    <details>
-      <summary>04. 여기에 제목을 적어주세요</summary>
-      <div class="content">
-        하나씩 눌러서 열어보는 재미가 있도록, `<details>` 블록을 복사해서 원하시는 만큼 늘리시면 돼요.
-      </div>
-    </details>
+    <div id="tmiList"></div>
 
     <footer>
-      2026년 12월, 선생님의 애제자 김승현 올림 💌
+      GEMINI · 수정용 템플릿
     </footer>
   </div>
+
+  <script>
+    const TOTAL_ITEMS = 30;
+    const listEl = document.getElementById("tmiList");
+
+    for (let i = 1; i <= TOTAL_ITEMS; i++) {
+      if (i === 1) {
+        const cat = document.createElement("div");
+        cat.className = "category";
+        cat.textContent = "항목 01 ~ 10";
+        listEl.appendChild(cat);
+      } else if (i === 11) {
+        const cat = document.createElement("div");
+        cat.className = "category";
+        cat.textContent = "항목 11 ~ 20";
+        listEl.appendChild(cat);
+      } else if (i === 21) {
+        const cat = document.createElement("div");
+        cat.className = "category";
+        cat.textContent = "항목 21 ~ 30";
+        listEl.appendChild(cat);
+      }
+
+      const num = String(i).padStart(2, "0");
+      const details = document.createElement("details");
+      details.innerHTML = `
+        <summary>항목 ${num}</summary>
+        <div class="slots">
+          <div class="slot">GEMINI</div>
+          <div class="slot">GEMINI</div>
+          <div class="slot">GEMINI</div>
+        </div>
+      `;
+      listEl.appendChild(details);
+    }
+
+    document.getElementById("expandAll").addEventListener("click", () => {
+      document.querySelectorAll("details").forEach(d => d.open = true);
+    });
+
+    document.getElementById("collapseAll").addEventListener("click", () => {
+      document.querySelectorAll("details").forEach(d => d.open = false);
+    });
+  </script>
 </body>
 </html>
-
